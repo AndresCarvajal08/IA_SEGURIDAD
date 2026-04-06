@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IA en Seguridad — Demo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="static/css/style.css">
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="header">
+        <div class="header-inner">
+            <div class="logo">
+                <span class="logo-icon">&#9632;</span>
+                <span>AI<span class="logo-accent">SEC</span></span>
+            </div>
+            <nav class="nav">
+                <button class="nav-btn active" data-tab="ids">Detección IDS</button>
+                <button class="nav-btn" data-tab="malware">Análisis Malware</button>
+                <button class="nav-btn" data-tab="adversarial">IA Adversarial</button>
+            </nav>
+            <div class="status-indicator">
+                <span class="pulse-dot"></span>
+                <span id="system-status">Sistema activo</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- DASHBOARD STATS -->
+    <div class="dashboard-bar">
+        <div class="stat-chip">
+            <span class="stat-label">Precisión del modelo</span>
+            <span class="stat-value accent" id="stat-acc">98.2%</span>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-label">Paquetes hoy</span>
+            <span class="stat-value" id="stat-pkts">—</span>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-label">Ataques bloqueados</span>
+            <span class="stat-value danger" id="stat-atk">—</span>
+        </div>
+        <div class="stat-chip">
+            <span class="stat-label">BD Malware</span>
+            <span class="stat-value" id="stat-db">—</span>
+        </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB 1: IDS                                 -->
+    <!-- ═══════════════════════════════════════════ -->
+    <main id="tab-ids" class="tab-content active">
+        <div class="section-header">
+            <div>
+                <h1>Detección de Intrusiones con ML</h1>
+                <p class="section-desc">Clasificador entrenado con <strong>NSL-KDD</strong>. Analiza tráfico en tiempo
+                    real y detecta patrones de ataque: DoS, Probe, R2L y U2R.</p>
+            </div>
+            <div class="controls">
+                <button class="btn btn-primary" id="btn-start-ids">▶ Iniciar</button>
+                <button class="btn btn-ghost" id="btn-reset-ids">Reiniciar</button>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <!-- Log en tiempo real -->
+            <div class="panel">
+                <div class="panel-header">
+                    <span>Tráfico en tiempo real</span>
+                    <span class="mono" id="pkt-counter">0 paquetes</span>
+                </div>
+                <div class="traffic-log" id="traffic-log">
+                    <div class="log-placeholder">Presiona "Iniciar" para comenzar la simulación...</div>
+                </div>
+            </div>
+
+            <!-- Estadísticas + barras -->
+            <div class="side-panels">
+                <div class="panel mini-stats">
+                    <div class="mini-stat">
+                        <span class="mini-label">Normales</span>
+                        <span class="mini-val green" id="count-normal">0</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">Ataques</span>
+                        <span class="mini-val red" id="count-attack">0</span>
+                    </div>
+                    <div class="mini-stat">
+                        <span class="mini-label">Tasa ataque</span>
+                        <span class="mini-val" id="attack-rate">0%</span>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><span>Distribución de ataques</span></div>
+                    <div class="attack-dist" id="attack-dist">
+                        <div class="dist-row"><span>DoS</span>
+                            <div class="bar-wrap">
+                                <div class="bar-fill red" id="bar-dos" style="width:0%"></div>
+                            </div><span class="bar-num" id="num-dos">0</span>
+                        </div>
+                        <div class="dist-row"><span>Probe</span>
+                            <div class="bar-wrap">
+                                <div class="bar-fill orange" id="bar-probe" style="width:0%"></div>
+                            </div><span class="bar-num" id="num-probe">0</span>
+                        </div>
+                        <div class="dist-row"><span>R2L</span>
+                            <div class="bar-wrap">
+                                <div class="bar-fill blue" id="bar-r2l" style="width:0%"></div>
+                            </div><span class="bar-num" id="num-r2l">0</span>
+                        </div>
+                        <div class="dist-row"><span>U2R</span>
+                            <div class="bar-wrap">
+                                <div class="bar-fill purple" id="bar-u2r" style="width:0%"></div>
+                            </div><span class="bar-num" id="num-u2r">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel">
+                    <div class="panel-header"><span>Último paquete detectado</span></div>
+                    <div id="last-packet-detail">
+                        <p class="no-data">Sin datos aún</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info educativa -->
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-icon">&#9881;</div>
+                <h3>Algoritmo</h3>
+                <p>Random Forest con 100 árboles. Entrenado en 125,973 registros del dataset NSL-KDD con 41 features de
+                    red.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">&#9874;</div>
+                <h3>Features clave</h3>
+                <p>Duration, src_bytes, serror_rate, count, srv_count, flag. El modelo aprende patrones que el humano no
+                    puede ver.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">&#9889;</div>
+                <h3>Rendimiento</h3>
+                <p>Precisión 98.2%, F1-score 0.97. Latencia &lt;5ms por paquete — apto para entornos de producción.</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB 2: MALWARE                             -->
+    <!-- ═══════════════════════════════════════════ -->
+    <main id="tab-malware" class="tab-content">
+        <div class="section-header">
+            <div>
+                <h1>Análisis de Malware con IA</h1>
+                <p class="section-desc">Extracción de features de <strong>PE headers</strong> y clasificación por
+                    familia. Técnica usada por antivirus como Windows Defender y CrowdStrike.</p>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <div class="panel">
+                    <div class="panel-header"><span>Seleccionar muestra</span></div>
+                    <div class="sample-grid">
+                        <button class="sample-btn" data-sample="ransomware">
+                            <span class="sample-icon danger-bg">&#128274;</span>
+                            <span class="sample-name">invoice_2024.pdf.exe</span>
+                            <span class="sample-tag danger">Ransomware</span>
+                        </button>
+                        <button class="sample-btn" data-sample="trojan">
+                            <span class="sample-icon warning-bg">&#128024;</span>
+                            <span class="sample-name">chrome_update.exe</span>
+                            <span class="sample-tag warning">Trojan</span>
+                        </button>
+                        <button class="sample-btn" data-sample="rootkit">
+                            <span class="sample-icon warning-bg">&#9760;</span>
+                            <span class="sample-name">driver_update.sys</span>
+                            <span class="sample-tag warning">Rootkit</span>
+                        </button>
+                        <button class="sample-btn" data-sample="adware">
+                            <span class="sample-icon info-bg">&#128276;</span>
+                            <span class="sample-name">free_vpn_setup.exe</span>
+                            <span class="sample-tag info">Adware</span>
+                        </button>
+                        <button class="sample-btn" data-sample="clean">
+                            <span class="sample-icon success-bg">&#10003;</span>
+                            <span class="sample-name">notepad++_8.6.exe</span>
+                            <span class="sample-tag success">Limpio</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- PE Features -->
+                <div class="panel" id="pe-panel" style="display:none">
+                    <div class="panel-header"><span>PE Headers extraídos</span></div>
+                    <div class="pe-grid" id="pe-features"></div>
+                </div>
+            </div>
+
+            <div>
+                <!-- Resultado -->
+                <div class="panel result-panel" id="result-panel" style="display:none">
+                    <div class="result-header" id="result-header">
+                        <div>
+                            <p class="result-filename" id="result-filename"></p>
+                            <p class="result-family" id="result-family"></p>
+                        </div>
+                        <div class="verdict-badge" id="verdict-badge"></div>
+                    </div>
+
+                    <div class="prob-section">
+                        <div class="prob-label-row">
+                            <span>Probabilidad de ser malicioso</span>
+                            <span class="prob-pct" id="prob-pct">0%</span>
+                        </div>
+                        <div class="prob-bar-wrap">
+                            <div class="prob-bar-fill" id="prob-bar"></div>
+                        </div>
+                    </div>
+
+                    <div class="panel-header" style="margin-top:1rem"><span>Features detectadas por el modelo</span>
+                    </div>
+                    <div id="feature-list"></div>
+
+                    <div class="panel-header" style="margin-top:1rem"><span>MITRE ATT&CK</span></div>
+                    <div id="mitre-list"></div>
+
+                    <div class="panel-header" style="margin-top:1rem"><span>YARA matches</span></div>
+                    <div id="yara-list"></div>
+                </div>
+
+                <div class="panel placeholder-panel" id="malware-placeholder">
+                    <p>&#9632; Selecciona una muestra para analizar</p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- ═══════════════════════════════════════════ -->
+    <!-- TAB 3: ADVERSARIAL                         -->
+    <!-- ═══════════════════════════════════════════ -->
+    <main id="tab-adversarial" class="tab-content">
+        <div class="section-header">
+            <div>
+                <h1>IA Adversarial</h1>
+                <p class="section-desc">Cómo un atacante puede <strong>engañar</strong> a un modelo de ML con
+                    perturbaciones mínimas, y cómo defenderse con <em>adversarial training</em>.</p>
+            </div>
+        </div>
+
+        <div class="two-col">
+            <div>
+                <div class="panel">
+                    <div class="panel-header"><span>Configurar ataque</span></div>
+
+                    <div class="control-group">
+                        <label>Técnica de ataque</label>
+                        <div class="technique-buttons">
+                            <button class="tech-btn active" data-tech="fgsm">FGSM</button>
+                            <button class="tech-btn" data-tech="pgd">PGD</button>
+                            <button class="tech-btn" data-tech="cw">C&amp;W</button>
+                            <button class="tech-btn" data-tech="deepfool">DeepFool</button>
+                        </div>
+                    </div>
+
+                    <div class="control-group">
+                        <div class="eps-label-row">
+                            <label>Epsilon (intensidad de perturbación)</label>
+                            <span class="mono" id="eps-display">0.00</span>
+                        </div>
+                        <input type="range" id="eps-slider" min="0" max="100" value="0" class="slider">
+                        <div class="eps-hints">
+                            <span>Indetectable</span>
+                            <span>Moderado</span>
+                            <span>Agresivo</span>
+                        </div>
+                    </div>
+
+                    <div class="tech-description" id="tech-desc">
+                        Mueve el slider para simular el ataque
+                    </div>
+                </div>
+
+                <!-- Comparativa visual -->
+                <div class="panel">
+                    <div class="panel-header"><span>Perturbación aplicada</span></div>
+                    <div class="perturb-grid" id="perturb-grid">
+                        <div class="perturb-cell">
+                            <p class="perturb-label">Norma L∞</p>
+                            <p class="perturb-val" id="linf-val">0.000</p>
+                        </div>
+                        <div class="perturb-cell">
+                            <p class="perturb-label">Norma L2</p>
+                            <p class="perturb-val" id="l2-val">0.000</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="panel">
+                    <div class="panel-header"><span>Impacto en el modelo</span></div>
+                    <div class="model-compare">
+                        <div class="model-col">
+                            <p class="model-label">Sin ataque</p>
+                            <div class="big-metric green">98.2%</div>
+                            <p class="metric-sub">Tasa de detección</p>
+                            <div class="small-metric">
+                                <span>Falsos negativos</span>
+                                <span class="green">0%</span>
+                            </div>
+                        </div>
+                        <div class="model-divider">VS</div>
+                        <div class="model-col">
+                            <p class="model-label">Bajo ataque</p>
+                            <div class="big-metric red" id="attacked-acc">98.2%</div>
+                            <p class="metric-sub">Tasa de detección</p>
+                            <div class="small-metric">
+                                <span>Falsos negativos</span>
+                                <span class="red" id="fn-rate">0%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="panel defense-panel">
+                    <div class="panel-header"><span>Defensa: Adversarial Training</span></div>
+                    <div class="defense-meter">
+                        <p class="model-label">Modelo robusto (post-defensa)</p>
+                        <div class="big-metric green" id="robust-acc">98.2%</div>
+                        <p class="metric-sub">Tasa de detección recuperada</p>
+                        <div class="defense-bar-wrap">
+                            <div class="defense-bar-fill" id="defense-bar"></div>
+                        </div>
+                    </div>
+                    <div class="defense-list" id="defense-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="info-cards">
+            <div class="info-card">
+                <div class="info-icon">&#9680;</div>
+                <h3>FGSM</h3>
+                <p>Fast Gradient Sign Method (Goodfellow 2014). Un solo paso en la dirección del gradiente del error.
+                    Rápido pero detectable.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">&#8635;</div>
+                <h3>PGD</h3>
+                <p>Projected Gradient Descent. Versión iterativa de FGSM. Más efectivo, base del adversarial training
+                    moderno.</p>
+            </div>
+            <div class="info-card">
+                <div class="info-icon">&#9672;</div>
+                <h3>C&amp;W Attack</h3>
+                <p>Carlini &amp; Wagner (2017). Optimización con L-BFGS. Perturbación mínima perceptible, muy difícil de
+                    detectar.</p>
+            </div>
+        </div>
+    </main>
+
+    <script src="static/js/main.js"></script>
+</body>
+
+</html>
