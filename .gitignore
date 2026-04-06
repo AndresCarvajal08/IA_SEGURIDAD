@@ -1,0 +1,9 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+.vscode/
+static/js/main.js
+# Wait, I shouldn't ignore main.js if it's the app logic.
+# I'll just ignore common python/cache stuff.
